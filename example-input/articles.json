@@ -1,0 +1,14 @@
+[
+  {
+    "article_id": "article_256334604535861248",
+    "article_version_id": "version_example",
+    "version": 1,
+    "title": "示例标题",
+    "body": "开头段落。\n\n## 模型矩阵与 Agent 底座\n\n正文。",
+    "body_format": "markdown",
+    "slug": "article-256334604535861248",
+    "summary": "示例摘要",
+    "metadata": {},
+    "assets": []
+  }
+]
