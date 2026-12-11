@@ -4,7 +4,7 @@
     "article_version_id": "version_example",
     "version": 1,
     "title": "示例标题",
-    "body": "开头段落。\n\n## 模型矩阵与 Agent 底座\n\n正文。",
+    "body": "开头段落，包含**粗体**、`行内代码`和[链接](https://example.com)，还有 <特殊字符> & 符号。\n\n## 模型矩阵与 Agent 底座\n\n正文。\n\n- 要点一\n- 要点二\n\n> 引用一句话。\n\n1. 第一步\n2. 第二步\n\n| 列一 | 列二 |\n| --- | --- |\n| a | b |\n\n```python\nprint(\"hello\")\n```\n\n---\n\n结尾段落。",
     "body_format": "markdown",
     "slug": "article-256334604535861248",
     "summary": "示例摘要",

@@ -13,6 +13,7 @@
 import argparse
 import json
 import os
+import re
 import stat
 import sys
 import zipfile
@@ -169,6 +170,45 @@ def input_article_ids(data, problems):
     return ids
 
 
+def markdown_article_ids(data):
+    """返回 body_format 为 markdown（或缺省）的输入文章 ID 集合。"""
+    if isinstance(data, dict):
+        data = data.get("articles")
+    if not isinstance(data, list):
+        return set()
+    ids = set()
+    for item in data:
+        if not isinstance(item, dict):
+            continue
+        article_id = str(item.get("article_id") or "").strip()
+        fmt = str(item.get("body_format") or "markdown").lower()
+        if article_id and fmt == "markdown":
+            ids.add(article_id)
+    return ids
+
+
+def check_markdown_converted(site, mapping, md_ids, problems):
+    """对 Markdown 输入文章，检查生成的 HTML 已转换、无 Markdown 记号残留。"""
+    if not md_ids or not isinstance(mapping, dict) or not site.is_dir():
+        return
+    for article_id in sorted(md_ids):
+        url = mapping.get(article_id)
+        found = url_to_file(site, url) if url else None
+        if found is None:
+            continue  # 路径缺失已由 check_output 报过
+        text = found.read_text(encoding="utf-8", errors="replace")
+        body = text.split("<body", 1)[1] if "<body" in text else text
+        if not any(t in body for t in ("<h1", "<h2", "<h3", "<p", "<ul", "<ol", "<table", "<pre", "<blockquote", "<hr")):
+            fail(problems, "Markdown 文章可能未转换，页面缺少正文标签：%s -> %s" % (article_id, url))
+            continue
+        for line in body.splitlines():
+            s = line.strip()
+            # 正文区域出现行首 #/## 标题记号或 ** 粗体记号，说明未转换
+            if re.match(r"^#{1,6}\s", s) or "**" in s:
+                fail(problems, "Markdown 文章残留未转换记号：%s -> %s" % (article_id, url))
+                break
+
+
 def url_to_file(site, url):
     if not isinstance(url, str) or not url.startswith("/") or url.startswith("//"):
         return None
@@ -282,13 +322,16 @@ def main():
     if args.output:
         built = True
         ids = []
+        md_ids = set()
         if args.input_articles:
             data = load_json(args.input_articles, problems, "输入 articles.json")
             if data is not None:
                 ids = input_article_ids(data, problems)
+                md_ids = markdown_article_ids(data)
         else:
             notes.append("没有提供模拟输入 articles.json，未检查输出映射是否覆盖输入文章。")
         mapping = check_output(args.output, ids, problems)
+        check_markdown_converted(Path(args.output) / "site", mapping, md_ids, problems)
         if args.stock_before:
             stock = [line.strip() for line in Path(args.stock_before).read_text(encoding="utf-8").splitlines() if line.strip()]
             check_stock(stock, Path(args.output) / "site", problems)
