@@ -47,7 +47,7 @@ GEO 负责执行构建和发布。页面怎么生成，由站点包自己的构�
 
 ```json
 {
-  "image": "python-local",
+  "image": "python-site",
   "command": ["python3", "build.py"],
   "articles": true
 }
